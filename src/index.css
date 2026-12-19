@@ -755,3 +755,51 @@ select:focus-visible {
     grid-column: 2;
   }
 }
+
+/* Product image loading and error states */
+
+.product-image {
+  transition: opacity 180ms ease;
+}
+
+.product-image-loading {
+  opacity: 0;
+}
+
+.product-image-placeholder {
+  position: absolute;
+  inset: 0;
+  background: #e5e0d7;
+  animation: image-loading 1.2s ease-in-out infinite alternate;
+}
+
+.product-image-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  color: #514c46;
+  font-size: 13px;
+  text-align: center;
+}
+
+@keyframes image-loading {
+  from {
+    background: #e5e0d7;
+  }
+
+  to {
+    background: #f0ede6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-image {
+    transition: none;
+  }
+
+  .product-image-placeholder {
+    animation: none;
+  }
+}
