@@ -705,9 +705,19 @@ select:focus-visible {
   width: 100%;
   min-height: 50px;
   border: 0;
+  background: #191816;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.checkout-button:hover:not(:disabled) {
+  background: #e5382c;
+}
+
+.checkout-button:disabled {
   background: #d8d2c8;
   color: #514c46;
-  font-weight: 700;
   cursor: not-allowed;
 }
 
