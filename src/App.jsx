@@ -45,6 +45,8 @@ function readSavedCoupon() {
 
 function ProductCard({ product, onAddToBag }) {
   const [variant, setVariant] = useState("");
+  const [imageLoaded, setImageLoaded] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
 
   const discountPercent = Math.round(
     ((product.mrp - product.price) / product.mrp) * 100,
@@ -61,12 +63,24 @@ function ProductCard({ product, onAddToBag }) {
   return (
     <article className="product-card">
       <div className="product-image-wrap">
-        <img
-          className="product-image"
-          src={product.image}
-          alt={product.imageAlt}
-          loading="lazy"
-        />
+        {!imageLoaded && !imageFailed && (
+          <div className="product-image-placeholder" aria-hidden="true" />
+        )}
+
+        {!imageFailed ? (
+          <img
+            className={`product-image ${
+              imageLoaded ? "" : "product-image-loading"
+            }`}
+            src={product.image}
+            alt={product.imageAlt}
+            loading="lazy"
+            onLoad={() => setImageLoaded(true)}
+            onError={() => setImageFailed(true)}
+          />
+        ) : (
+          <div className="product-image-error">Image unavailable</div>
+        )}
 
         <span className="discount-badge">{discountPercent}% OFF</span>
       </div>
