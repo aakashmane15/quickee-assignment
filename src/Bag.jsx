@@ -15,6 +15,7 @@ function Bag({
   coupon = null,
   onOpenCoupons,
   onRemoveCoupon,
+  onCheckout,
 }) {
   // Match each saved bag entry with its full product information.
   const items = bag
@@ -314,11 +315,12 @@ function Bag({
             </button>
           </div>
 
-          <p className="summary-note">
-            Checkout will be added in the next step.
-          </p>
-
-          <button className="checkout-button" type="button" disabled>
+          <button
+            className="checkout-button"
+            type="button"
+            onClick={onCheckout}
+            disabled={!onCheckout}
+          >
             Continue to checkout
           </button>
         </aside>
