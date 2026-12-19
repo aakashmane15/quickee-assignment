@@ -1,5 +1,5 @@
 import { products } from "./products";
-import { calculatePrices } from "./pricing";
+import { calculatePrices, coupons } from "./pricing";
 
 const formatPrice = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -8,7 +8,14 @@ const formatPrice = (amount) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-function Bag({ bag, setBag, onContinueShopping }) {
+function Bag({
+  bag,
+  setBag,
+  onContinueShopping,
+  coupon = null,
+  onOpenCoupons,
+  onRemoveCoupon,
+}) {
   // Match each saved bag entry with its full product information.
   const items = bag
     .map((entry) => {
@@ -25,7 +32,7 @@ function Bag({ bag, setBag, onContinueShopping }) {
     deliveryFee,
     amountPayable,
     amountForFreeDelivery,
-  } = calculatePrices(items);
+  } = calculatePrices(items, coupons);
 
   function changeQuantity(productId, variant, change) {
     setBag((currentBag) =>
@@ -278,8 +285,37 @@ function Bag({ bag, setBag, onContinueShopping }) {
             <span>{formatPrice(amountPayable)}</span>
           </div>
 
+          <div className="coupon-controls">
+            {coupon ? (
+              <div>
+                <p>
+                  <strong>{coupon.code}</strong> applied
+                </p>
+
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={onRemoveCoupon}
+                >
+                  Remove coupon
+                </button>
+              </div>
+            ) : (
+              <p>No coupon applied yet.</p>
+            )}
+
+            <button
+              className="text-button"
+              type="button"
+              onClick={onOpenCoupons}
+              disabled={!onOpenCoupons}
+            >
+              {coupon ? "Change coupon" : "View coupons"} →
+            </button>
+          </div>
+
           <p className="summary-note">
-            Coupons and checkout will be added in the next steps.
+            Checkout will be added in the next step.
           </p>
 
           <button className="checkout-button" type="button" disabled>
