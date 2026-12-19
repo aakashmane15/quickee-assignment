@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { products } from "./products";
+import Bag from "./Bag";
 
 const BAG_STORAGE_KEY = "aakash-assignment-bag";
 
@@ -108,6 +109,7 @@ function App() {
   const [category, setCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
   const [message, setMessage] = useState("");
+  const [screen, setScreen] = useState("listing");
 
   useEffect(() => {
     try {
@@ -183,6 +185,7 @@ function App() {
           className="wordmark"
           href="#top"
           aria-label="Aakash's Assignment home"
+          onClick={() => setScreen("listing")}
         >
           Aakash&apos;s Assignment<span>.</span>
         </a>
@@ -190,115 +193,133 @@ function App() {
         <div className="header-right">
           <span className="header-note">ACCESSORIES FOR EVERY DAY</span>
 
-          <div
+          <button
             className="bag-button"
-            aria-label={`Bag contains ${bagCount} items`}
+            type="button"
+            aria-label={`Open bag, ${bagCount} items`}
+            onClick={() => {
+              setScreen("bag");
+              window.scrollTo(0, 0);
+            }}
           >
             BAG <span className="bag-count">{bagCount}</span>
-          </div>
+          </button>
         </div>
       </header>
 
       <main id="top">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-content">
-            <p className="eyebrow">A SMALL COLLECTION OF ACCESSORIES</p>
+        {screen === "listing" ? (
+          <>
+            <section className="hero" aria-labelledby="hero-title">
+              <div className="hero-content">
+                <p className="eyebrow">A SMALL COLLECTION OF ACCESSORIES</p>
 
-            <h1 id="hero-title">
-              The everyday
-              <br />
-              edit<span className="red-dot">.</span>
-            </h1>
+                <h1 id="hero-title">
+                  The everyday
+                  <br />
+                  edit<span className="red-dot">.</span>
+                </h1>
 
-            <p className="hero-description">
-              Browse a selection of bags and accessories for everyday plans.
-            </p>
+                <p className="hero-description">
+                  Browse a selection of bags and accessories for everyday plans.
+                </p>
 
-            <a className="primary-link" href="#the-edit">
-              SHOP THE COLLECTION <span aria-hidden="true">↗</span>
-            </a>
-          </div>
+                <a className="primary-link" href="#the-edit">
+                  SHOP THE COLLECTION <span aria-hidden="true">↗</span>
+                </a>
+              </div>
 
-          <div className="hero-art" aria-hidden="true">
-            <span className="art-small">A SHOPPING FLOW DEMO</span>
-            <span className="art-number">
-              01
-              <br />
-              12
-            </span>
-            <span className="art-bottom">AAKASH&apos;S ASSIGNMENT</span>
-          </div>
-        </section>
+              <div className="hero-art" aria-hidden="true">
+                <span className="art-small">A SHOPPING FLOW DEMO</span>
+                <span className="art-number">
+                  01
+                  <br />
+                  12
+                </span>
+                <span className="art-bottom">AAKASH&apos;S ASSIGNMENT</span>
+              </div>
+            </section>
 
-        <section className="collection" id="the-edit">
-          <div className="collection-heading">
-            <div>
-              <p className="eyebrow">THE COLLECTION</p>
-              <h2>
-                Shop accessories<span className="red-dot">.</span>
-              </h2>
-            </div>
+            <section className="collection" id="the-edit">
+              <div className="collection-heading">
+                <div>
+                  <p className="eyebrow">THE COLLECTION</p>
+                  <h2>
+                    Shop accessories<span className="red-dot">.</span>
+                  </h2>
+                </div>
 
-            <p className="collection-count">
-              {visibleProducts.length}{" "}
-              {visibleProducts.length === 1 ? "product" : "products"}
-            </p>
-          </div>
+                <p className="collection-count">
+                  {visibleProducts.length}{" "}
+                  {visibleProducts.length === 1 ? "product" : "products"}
+                </p>
+              </div>
 
-          <div className="collection-controls">
-            <div className="control-group">
-              <label htmlFor="category">Category</label>
+              <div className="collection-controls">
+                <div className="control-group">
+                  <label htmlFor="category">Category</label>
 
-              <select
-                id="category"
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-              >
-                <option value="All">All products</option>
-                <option value="Bags">Bags</option>
-              </select>
-            </div>
+                  <select
+                    id="category"
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                  >
+                    <option value="All">All products</option>
+                    <option value="Bags">Bags</option>
+                  </select>
+                </div>
 
-            <div className="control-group">
-              <label htmlFor="sort">Sort by</label>
+                <div className="control-group">
+                  <label htmlFor="sort">Sort by</label>
 
-              <select
-                id="sort"
-                value={sortBy}
-                onChange={(event) => setSortBy(event.target.value)}
-              >
-                <option value="featured">Featured</option>
-                <option value="price-low">Price: low to high</option>
-                <option value="price-high">Price: high to low</option>
-                <option value="discount">Biggest discount</option>
-              </select>
-            </div>
-          </div>
+                  <select
+                    id="sort"
+                    value={sortBy}
+                    onChange={(event) => setSortBy(event.target.value)}
+                  >
+                    <option value="featured">Featured</option>
+                    <option value="price-low">Price: low to high</option>
+                    <option value="price-high">Price: high to low</option>
+                    <option value="discount">Biggest discount</option>
+                  </select>
+                </div>
+              </div>
 
-          <p className="bag-message" role="status" aria-live="polite">
-            {message}
-          </p>
+              <p className="bag-message" role="status" aria-live="polite">
+                {message}
+              </p>
 
-          {visibleProducts.length === 0 ? (
-            <div className="empty-products">
-              <p>No products found in this category.</p>
+              {visibleProducts.length === 0 ? (
+                <div className="empty-products">
+                  <p>No products found in this category.</p>
 
-              <button type="button" onClick={() => setCategory("All")}>
-                Show all products
-              </button>
-            </div>
-          ) : (
-            <div className="product-grid">
-              {visibleProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onAddToBag={addToBag}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+                  <button type="button" onClick={() => setCategory("All")}>
+                    Show all products
+                  </button>
+                </div>
+              ) : (
+                <div className="product-grid">
+                  {visibleProducts.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      onAddToBag={addToBag}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        ) : (
+          <Bag
+            bag={bag}
+            setBag={setBag}
+            onContinueShopping={() => {
+              setScreen("listing");
+              window.scrollTo(0, 0);
+            }}
+          />
+        )}
       </main>
 
       <footer className="site-footer">
