@@ -1,4 +1,5 @@
 import { products } from "./products";
+import { calculatePrices } from "./pricing";
 
 const formatPrice = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -17,23 +18,14 @@ function Bag({ bag, setBag, onContinueShopping }) {
     })
     .filter(Boolean);
 
-  const totalMrp = items.reduce(
-    (total, item) => total + item.product.mrp * item.quantity,
-    0,
-  );
-
-  const subtotal = items.reduce(
-    (total, item) => total + item.product.price * item.quantity,
-    0,
-  );
-
-  const productDiscount = totalMrp - subtotal;
-  const couponDiscount = 0;
-
-  // Free delivery applies above ₹999.
-  const deliveryFee = subtotal > 999 ? 0 : 49;
-  const amountPayable = subtotal - couponDiscount + deliveryFee;
-  const amountForFreeDelivery = Math.max(0, 1000 - subtotal);
+  const {
+    totalMrp,
+    productDiscount,
+    couponDiscount,
+    deliveryFee,
+    amountPayable,
+    amountForFreeDelivery,
+  } = calculatePrices(items);
 
   function changeQuantity(productId, variant, change) {
     setBag((currentBag) =>
