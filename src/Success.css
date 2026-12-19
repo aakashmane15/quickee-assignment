@@ -1,0 +1,130 @@
+.success-page {
+  width: min(760px, 90%);
+  margin: 0 auto;
+  padding: 72px 0 90px;
+}
+
+.success-mark {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 28px;
+  border-radius: 50%;
+  background: #dcebdc;
+  color: #245b35;
+  font-size: 32px;
+  animation: success-appear 450ms ease-out both;
+}
+
+.success-page h1 {
+  margin: 0;
+  font-family: "Space Grotesk", Arial, sans-serif;
+  font-size: clamp(42px, 7vw, 70px);
+  line-height: 1;
+  letter-spacing: -0.06em;
+}
+
+.success-intro {
+  max-width: 560px;
+  margin: 20px 0 32px;
+  color: #514c46;
+  line-height: 1.6;
+}
+
+.success-receipt {
+  padding: 28px;
+  border: 1px solid #d8d2c8;
+  background: #faf8f3;
+}
+
+.success-receipt h2 {
+  margin: 0 0 20px;
+  font-size: 20px;
+}
+
+.success-detail {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e5e0d7;
+  font-size: 14px;
+}
+
+.success-detail span:last-child {
+  text-align: right;
+}
+
+.success-items {
+  margin-top: 28px;
+}
+
+.success-item {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #e5e0d7;
+}
+
+.success-item img {
+  width: 70px;
+  height: 88px;
+  object-fit: cover;
+  background: #e5e0d7;
+}
+
+.success-item p {
+  margin: 5px 0 0;
+  color: #655e56;
+  font-size: 13px;
+}
+
+.success-action {
+  margin-top: 28px;
+  border: 0;
+  cursor: pointer;
+}
+
+@keyframes success-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .success-mark {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .success-page {
+    padding-top: 48px;
+  }
+
+  .success-receipt {
+    padding: 18px;
+  }
+
+  .success-item {
+    grid-template-columns: 58px minmax(0, 1fr);
+  }
+
+  .success-item img {
+    width: 58px;
+    height: 72px;
+  }
+
+  .success-item > strong {
+    grid-column: 2;
+  }
+}
