@@ -102,6 +102,7 @@ function Checkout({ items, prices, onBack, onSuccess }) {
   const [method, setMethod] = useState("");
   const [upiChoice, setUpiChoice] = useState("");
   const [upiId, setUpiId] = useState("");
+  const [upiTouched, setUpiTouched] = useState(false);
   const [bank, setBank] = useState("");
 
   const [cardNumber, setCardNumber] = useState("");
@@ -141,9 +142,17 @@ function Checkout({ items, prices, onBack, onSuccess }) {
     cardCvv === "123" &&
     cardName.trim().toUpperCase() === "TEST USER";
 
+  const normalizedUpiId = upiId.trim().toLowerCase();
+
+  const upiFormatValid = /^[a-z0-9][a-z0-9._-]+@[a-z][a-z0-9.-]+$/i.test(
+    normalizedUpiId,
+  );
+
+  const demoUpiValid = upiFormatValid && normalizedUpiId === "demo@upi";
+
   const upiValid =
     ["Google Pay", "PhonePe", "Paytm"].includes(upiChoice) ||
-    (upiChoice === "id" && upiId.trim().toLowerCase() === "demo@upi");
+    (upiChoice === "id" && demoUpiValid);
 
   const codAvailable = prices.amountPayable < 5000;
 
@@ -414,10 +423,22 @@ function Checkout({ items, prices, onBack, onSuccess }) {
                         id="upi-id"
                         value={upiId}
                         onChange={(event) => setUpiId(event.target.value)}
+                        onBlur={() => setUpiTouched(true)}
                         placeholder="demo@upi"
                         autoComplete="off"
+                        aria-invalid={
+                          upiTouched && !demoUpiValid ? "true" : "false"
+                        }
+                        aria-describedby="upi-help"
                       />
-                      <small>For this simulation, enter demo@upi.</small>
+
+                      <small id="upi-help">
+                        {!upiTouched || demoUpiValid
+                          ? "For this simulation, enter demo@upi."
+                          : !upiFormatValid
+                            ? "Use the format name@provider. For this demo, enter demo@upi."
+                            : "Only demo@upi is accepted in this simulation."}
+                      </small>
                     </div>
                   )}
                 </div>
@@ -530,6 +551,22 @@ function Checkout({ items, prices, onBack, onSuccess }) {
 
               {method === "bank" && (
                 <div className="checkout-subsection">
+                  <fieldset>
+                    <legend>Popular banks</legend>
+
+                    {BANKS.slice(0, 4).map((bankName) => (
+                      <label className="payment-option" key={bankName}>
+                        <input
+                          type="radio"
+                          name="popular-bank"
+                          value={bankName}
+                          checked={bank === bankName}
+                          onChange={() => setBank(bankName)}
+                        />
+                        {bankName}
+                      </label>
+                    ))}
+                  </fieldset>
                   <div className="checkout-field">
                     <label htmlFor="bank">Choose a demo bank</label>
                     <select
