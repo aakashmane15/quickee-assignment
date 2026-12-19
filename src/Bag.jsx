@@ -1,5 +1,5 @@
 import { products } from "./products";
-import { calculatePrices, coupons } from "./pricing";
+import { calculatePrices } from "./pricing";
 
 const formatPrice = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -32,7 +32,7 @@ function Bag({
     deliveryFee,
     amountPayable,
     amountForFreeDelivery,
-  } = calculatePrices(items, coupons);
+  } = calculatePrices(items, coupon);
 
   function changeQuantity(productId, variant, change) {
     setBag((currentBag) =>
