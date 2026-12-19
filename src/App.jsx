@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { products } from "./products";
 import Bag from "./Bag";
 import Coupons from "./Coupons";
-import { coupons, getCouponStatus } from "./pricing";
+import Checkout from "./Checkout";
+import Success from "./Success";
+import { calculatePrices, coupons, getCouponStatus } from "./pricing";
 
 const BAG_STORAGE_KEY = "aakash-assignment-bag";
 const COUPON_STORAGE_KEY = "aakash-assignment-coupon";
@@ -122,6 +124,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [screen, setScreen] = useState("listing");
   const [appliedCode, setAppliedCode] = useState(readSavedCoupon);
+  const [order, setOrder] = useState(null);
 
   useEffect(() => {
     try {
@@ -147,6 +150,16 @@ function App() {
     selectedCoupon && getCouponStatus(selectedCoupon, subtotal).eligible
       ? selectedCoupon
       : null;
+
+  const checkoutItems = bag
+    .map((entry) => {
+      const product = products.find((item) => item.id === entry.productId);
+
+      return product ? { ...entry, product } : null;
+    })
+    .filter(Boolean);
+
+  const checkoutPrices = calculatePrices(checkoutItems, activeCoupon);
 
   useEffect(() => {
     if (appliedCode && !activeCoupon) {
@@ -216,6 +229,34 @@ function App() {
     });
 
     setMessage(`${product.name} added to your bag.`);
+  }
+
+  function completeOrder(details) {
+    const placedAt = new Date();
+    const estimatedDelivery = new Date(placedAt);
+
+    estimatedDelivery.setDate(estimatedDelivery.getDate() + 3);
+
+    const orderSnapshot = {
+      id: `DEMO-${Date.now()}`,
+      placedAt: placedAt.toISOString(),
+      estimatedDelivery: estimatedDelivery.toISOString(),
+      paymentMethod: details.paymentMethod,
+      amount: checkoutPrices.amountPayable,
+      items: checkoutItems.map((item) => ({
+        productId: item.productId,
+        variant: item.variant,
+        quantity: item.quantity,
+        name: item.product.name,
+        image: item.product.image,
+        imageAlt: item.product.imageAlt,
+        lineTotal: item.product.price * item.quantity,
+      })),
+    };
+
+    setOrder(orderSnapshot);
+    setScreen("success");
+    window.scrollTo(0, 0);
   }
 
   return (
@@ -360,6 +401,10 @@ function App() {
             bag={bag}
             setBag={setBag}
             coupon={activeCoupon}
+            onCheckout={() => {
+              setScreen("checkout");
+              window.scrollTo(0, 0);
+            }}
             onOpenCoupons={() => {
               setScreen("coupons");
               window.scrollTo(0, 0);
@@ -370,7 +415,7 @@ function App() {
               window.scrollTo(0, 0);
             }}
           />
-        ) : (
+        ) : screen === "coupons" ? (
           <Coupons
             subtotal={subtotal}
             appliedCode={activeCoupon?.code || ""}
@@ -384,6 +429,30 @@ function App() {
               window.scrollTo(0, 0);
             }}
           />
+        ) : screen === "checkout" ? (
+          <Checkout
+            items={checkoutItems}
+            prices={checkoutPrices}
+            onBack={() => {
+              setScreen("bag");
+              window.scrollTo(0, 0);
+            }}
+            onSuccess={completeOrder}
+          />
+        ) : order ? (
+          <Success
+            order={order}
+            onContinueShopping={() => {
+              setBag([]);
+              setAppliedCode("");
+              setOrder(null);
+              setMessage("");
+              setScreen("listing");
+              window.scrollTo(0, 0);
+            }}
+          />
+        ) : (
+          <p>There is no demo order to display.</p>
         )}
       </main>
 
