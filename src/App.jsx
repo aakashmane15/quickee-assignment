@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { products } from "./products";
 import Bag from "./Bag";
+import Coupons from "./Coupons";
+import { coupons, getCouponStatus } from "./pricing";
 
 const BAG_STORAGE_KEY = "aakash-assignment-bag";
+const COUPON_STORAGE_KEY = "aakash-assignment-coupon";
 
 // Format prices using Indian currency formatting.
 const formatPrice = (amount) =>
@@ -27,6 +30,14 @@ function readSavedBag() {
     // If browser storage is unavailable or contains invalid data,
     // start with an empty bag rather than breaking the page.
     return [];
+  }
+}
+
+function readSavedCoupon() {
+  try {
+    return localStorage.getItem(COUPON_STORAGE_KEY) || "";
+  } catch {
+    return "";
   }
 }
 
@@ -110,6 +121,7 @@ function App() {
   const [sortBy, setSortBy] = useState("featured");
   const [message, setMessage] = useState("");
   const [screen, setScreen] = useState("listing");
+  const [appliedCode, setAppliedCode] = useState(readSavedCoupon);
 
   useEffect(() => {
     try {
@@ -120,6 +132,39 @@ function App() {
   }, [bag]);
 
   const bagCount = bag.reduce((total, item) => total + item.quantity, 0);
+
+  const subtotal = bag.reduce((total, entry) => {
+    const product = products.find((item) => item.id === entry.productId);
+
+    return product ? total + product.price * entry.quantity : total;
+  }, 0);
+
+  const selectedCoupon =
+    coupons.find((coupon) => coupon.code === appliedCode) || null;
+
+  // An offer must still qualify after the bag changes.
+  const activeCoupon =
+    selectedCoupon && getCouponStatus(selectedCoupon, subtotal).eligible
+      ? selectedCoupon
+      : null;
+
+  useEffect(() => {
+    if (appliedCode && !activeCoupon) {
+      setAppliedCode("");
+    }
+  }, [appliedCode, activeCoupon]);
+
+  useEffect(() => {
+    try {
+      if (appliedCode) {
+        localStorage.setItem(COUPON_STORAGE_KEY, appliedCode);
+      } else {
+        localStorage.removeItem(COUPON_STORAGE_KEY);
+      }
+    } catch {
+      // The coupon still works for the current session if storage is blocked.
+    }
+  }, [appliedCode]);
 
   const visibleProducts = useMemo(() => {
     const filtered = products.filter((product) => {
@@ -310,12 +355,32 @@ function App() {
               )}
             </section>
           </>
-        ) : (
+        ) : screen === "bag" ? (
           <Bag
             bag={bag}
             setBag={setBag}
+            coupon={activeCoupon}
+            onOpenCoupons={() => {
+              setScreen("coupons");
+              window.scrollTo(0, 0);
+            }}
+            onRemoveCoupon={() => setAppliedCode("")}
             onContinueShopping={() => {
               setScreen("listing");
+              window.scrollTo(0, 0);
+            }}
+          />
+        ) : (
+          <Coupons
+            subtotal={subtotal}
+            appliedCode={activeCoupon?.code || ""}
+            onApply={(code) => {
+              setAppliedCode(code);
+              setScreen("bag");
+              window.scrollTo(0, 0);
+            }}
+            onBack={() => {
+              setScreen("bag");
               window.scrollTo(0, 0);
             }}
           />
