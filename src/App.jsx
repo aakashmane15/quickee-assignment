@@ -117,13 +117,30 @@ function ProductCard({ product, onAddToBag }) {
   );
 }
 
+function getBagSubtotal(bag) {
+  return bag.reduce((total, entry) => {
+    const product = products.find((item) => item.id === entry.productId);
+
+    return product ? total + product.price * entry.quantity : total;
+  }, 0);
+}
+
 function App() {
   const [bag, setBag] = useState(readSavedBag);
   const [category, setCategory] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
   const [message, setMessage] = useState("");
   const [screen, setScreen] = useState("listing");
-  const [appliedCode, setAppliedCode] = useState(readSavedCoupon);
+  const [appliedCode, setAppliedCode] = useState(() => {
+    const savedCode = readSavedCoupon();
+
+    const savedCoupon = coupons.find((coupon) => coupon.code === savedCode);
+
+    return savedCoupon &&
+      getCouponStatus(savedCoupon, getBagSubtotal(bag)).eligible
+      ? savedCode
+      : "";
+  });
   const [order, setOrder] = useState(null);
 
   useEffect(() => {
@@ -136,11 +153,7 @@ function App() {
 
   const bagCount = bag.reduce((total, item) => total + item.quantity, 0);
 
-  const subtotal = bag.reduce((total, entry) => {
-    const product = products.find((item) => item.id === entry.productId);
-
-    return product ? total + product.price * entry.quantity : total;
-  }, 0);
+  const subtotal = getBagSubtotal(bag);
 
   const selectedCoupon =
     coupons.find((coupon) => coupon.code === appliedCode) || null;
@@ -160,12 +173,6 @@ function App() {
     .filter(Boolean);
 
   const checkoutPrices = calculatePrices(checkoutItems, activeCoupon);
-
-  useEffect(() => {
-    if (appliedCode && !activeCoupon) {
-      setAppliedCode("");
-    }
-  }, [appliedCode, activeCoupon]);
 
   useEffect(() => {
     try {
@@ -201,6 +208,21 @@ function App() {
 
     return sorted;
   }, [category, sortBy]);
+
+  function updateBag(update) {
+    const nextBag = typeof update === "function" ? update(bag) : update;
+
+    const nextSubtotal = getBagSubtotal(nextBag);
+
+    if (
+      selectedCoupon &&
+      !getCouponStatus(selectedCoupon, nextSubtotal).eligible
+    ) {
+      setAppliedCode("");
+    }
+
+    setBag(nextBag);
+  }
 
   function addToBag(product, variant) {
     setBag((currentBag) => {
@@ -399,7 +421,7 @@ function App() {
         ) : screen === "bag" ? (
           <Bag
             bag={bag}
-            setBag={setBag}
+            setBag={updateBag}
             coupon={activeCoupon}
             onCheckout={() => {
               setScreen("checkout");
